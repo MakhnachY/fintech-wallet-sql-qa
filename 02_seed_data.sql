@@ -35,3 +35,12 @@ INSERT INTO transactions (idempotency_key, from_wallet_id, to_wallet_id, amount,
 
 -- Валідне поповнення для David (контрольний кейс без багів)
 ('key-005', NULL, 5, 700.00, 'deposit', 'completed', NOW() - INTERVAL '3 hours');
+
+
+-- BUG-07: Відхилена транзакція ('failed'), при якій гроші все одно списалися з балансу (Eva, wallet_id = 6: було 1000, стало 600)
+INSERT INTO users (email, kyc_status) VALUES ('eva@example.com', 'verified');
+INSERT INTO wallets (user_id, currency, balance) VALUES (6, 'UAH', 600.00);
+INSERT INTO transactions (idempotency_key, from_wallet_id, to_wallet_id, amount, tx_type, status, created_at) VALUES
+('key-006', NULL, 6, 1000.00, 'deposit', 'completed', NOW() - INTERVAL '5 hours'),
+('key-007', 6, 1, 400.00, 'transfer', 'failed', NOW() - INTERVAL '1 hour');
+
